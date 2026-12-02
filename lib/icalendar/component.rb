@@ -80,6 +80,17 @@ module Icalendar
 
       return long_line if long_line.bytesize <= Icalendar::MAX_LINE_LENGTH
 
+      if long_line.ascii_only? && indent.bytesize == 1
+        # Each ASCII byte is one grapheme, so fold at fixed byte offsets.
+        folded = String.new(long_line.byteslice(0, Icalendar::MAX_LINE_LENGTH), encoding: Encoding::UTF_8)
+        pos = Icalendar::MAX_LINE_LENGTH
+        while pos < long_line.bytesize
+          folded << "\r\n" << indent << long_line.byteslice(pos, Icalendar::MAX_LINE_LENGTH - 1)
+          pos += Icalendar::MAX_LINE_LENGTH - 1
+        end
+        return folded
+      end
+
       chars = long_line.scan(ICAL_FOLD_LONG_LINE_SCAN_REGEX) # split in graphenes
       folded = ['']
       bytes = 0
