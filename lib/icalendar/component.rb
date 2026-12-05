@@ -82,6 +82,7 @@ module Icalendar
 
       if long_line.ascii_only? && indent.bytesize == 1
         # Each ASCII byte is one grapheme, so fold at fixed byte offsets.
+        # Return UTF-8 for all input encodings, as the code below does.
         folded = String.new(long_line.byteslice(0, Icalendar::MAX_LINE_LENGTH), encoding: Encoding::UTF_8)
         pos = Icalendar::MAX_LINE_LENGTH
         while pos < long_line.bytesize
