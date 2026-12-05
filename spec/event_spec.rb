@@ -183,6 +183,14 @@ describe Icalendar::Event do
       it { expect(subject.to_ical).to include 'ORGANIZER;CN=John Smith:mailto:jsmith@example.com' }
     end
 
+    context 'long description' do
+      before :each do
+        subject.description = 'x' * 160
+      end
+
+      it { expect(subject.to_ical).to include "DESCRIPTION:#{'x' * 63}\r\n #{'x' * 74}\r\n #{'x' * 23}\r\n" }
+    end
+
   end
 
 end
