@@ -75,6 +75,17 @@ describe Icalendar::Parser do
         expect(event.dtstart.utc).to eq Time.parse("20180104T150000Z")
       end
     end
+    context 'component names that are not known components' do
+      ['V]EVENT', 'V1EVENT', 'V', 'V-', 'VPARSER', 'VVALUES', 'VLOGGER', 'VCOMPONENT', 'VCALENDAR'].each do |name|
+        it "parses BEGIN:#{name} as a custom component" do
+          ics = "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nBEGIN:#{name}\r\nX-PROP:1\r\nEND:#{name}\r\nEND:VCALENDAR\r\n"
+          calendars = nil
+          expect { calendars = Icalendar::Calendar.parse ics }.not_to raise_error
+          expect(calendars.size).to eq 1
+        end
+      end
+    end
+
     context 'custom_component.ics' do
       let(:fn) { 'custom_component.ics' }
 
