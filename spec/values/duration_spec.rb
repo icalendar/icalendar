@@ -57,6 +57,18 @@ describe Icalendar::Values::Duration do
     specify { expect(subject.value_ical).to eq value }
   end
 
+  describe '#value_ical with a zero-length duration' do
+    ['PT0S', 'P0D', 'PT0M', 'PT0H'].each do |input|
+      context "parsed from #{input}" do
+        let(:value) { input }
+
+        it 'serializes to a valid zero-length duration, not a bare "P"' do
+          expect(subject.value_ical).to eq 'PT0S'
+        end
+      end
+    end
+  end
+
   describe '#days=' do
     let(:value) { 'P3D' }
     it 'can set the number of days' do

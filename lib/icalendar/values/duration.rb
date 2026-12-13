@@ -19,6 +19,9 @@ module Icalendar
       end
 
       def value_ical
+        # A duration with no non-zero parts still needs a time or date
+        # component to be valid; a bare "P" is rejected by RFC 5545 parsers.
+        return 'PT0S' if zero?
         return "#{'-' if past?}P#{weeks}W" if weeks > 0
         builder = []
         builder << '-' if past?
@@ -32,6 +35,10 @@ module Icalendar
       end
 
       private
+
+      def zero?
+        weeks.zero? && days.zero? && hours.zero? && minutes.zero? && seconds.zero?
+      end
 
       def time?
         hours > 0 || minutes > 0 || seconds > 0
