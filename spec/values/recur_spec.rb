@@ -75,4 +75,33 @@ describe Icalendar::Values::Recur do
       expect(described_class.new(subject).value_ical).to eq subject.value_ical
     end
   end
+
+  describe '.from_hash' do
+    it 'builds a recurrence from symbol keys' do
+      recur = described_class.from_hash(frequency: 'WEEKLY', count: 4, by_day: %w(MO WE))
+
+      expect(recur.frequency).to eq 'WEEKLY'
+      expect(recur.count).to eq 4
+      expect(recur.by_day).to eq %w(MO WE)
+      expect(recur.value_ical).to eq 'FREQ=WEEKLY;COUNT=4;BYDAY=MO,WE'
+    end
+
+    it 'accepts string keys' do
+      recur = described_class.from_hash('frequency' => 'DAILY', 'interval' => 2)
+
+      expect(recur.value_ical).to eq 'FREQ=DAILY;INTERVAL=2'
+    end
+
+    it 'ignores keys that are not recurrence parts' do
+      recur = described_class.from_hash(frequency: 'DAILY', interval: 2, name: 'reminder')
+
+      expect(recur.value_ical).to eq 'FREQ=DAILY;INTERVAL=2'
+    end
+
+    it 'returns equal object' do
+      recur = described_class.new('FREQ=DAILY;BYYEARDAY=1,34,56,240;BYDAY=SU,SA')
+
+      expect(described_class.from_hash(recur.to_h)).to eq recur
+    end
+  end
 end

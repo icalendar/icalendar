@@ -27,9 +27,15 @@ module Icalendar
         keyword_init: true
       )
 
+      def self.from_hash(hash)
+        new Parts.new(**hash.transform_keys(&:to_sym).slice(*Parts.members))
+      end
+
       def initialize(value, *args)
         if value.is_a? Icalendar::Values::Recur
           super value.value, *args
+        elsif value.is_a? Parts
+          super value, *args
         else
           super Parts.new(**parse_fields(value)), *args
         end
