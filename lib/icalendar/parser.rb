@@ -157,6 +157,7 @@ module Icalendar
           timezone_store.store(component) if klass_name == 'Timezone'
           break
         elsif fields[:name] == 'begin'
+          raise ParseError.new("Invalid component name: #{fields[:value].inspect}") unless valid_component_name?(fields[:value])
           klass_name = fields[:value].gsub(PARSE_COMPONENT_KLASS_NAME_GSUB_REGEX, '').gsub("-", "_").downcase.capitalize
           Icalendar.logger.debug "Adding component #{klass_name}"
           if (known_class = known_component_class("Icalendar::#{klass_name}"))
@@ -172,6 +173,13 @@ module Icalendar
       end
       self.parse_depth -= 1
       component
+    end
+
+    # RFC 5545 names are iana-tokens: ALPHA / DIGIT / "-". Anything else is malformed input.
+    VALID_COMPONENT_NAME_REGEX = /\A[A-Za-z0-9-]+\z/.freeze
+
+    def valid_component_name?(name)
+      VALID_COMPONENT_NAME_REGEX.match?(name)
     end
 
     KNOWN_COMPONENT_NAME_REGEX = /\AIcalendar::(?:Timezone::)?[A-Z][A-Za-z0-9_]*\z/.freeze
