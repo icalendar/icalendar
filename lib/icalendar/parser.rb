@@ -103,8 +103,11 @@ module Icalendar
     WRAP_IN_ARRAY_REGEX_1 = /(?<!\\)[,;]/.freeze
     WRAP_IN_ARRAY_REGEX_2 = /(?<!\\);/.freeze
 
+    # These are always a single value, in which "," and ";" are not escaped
+    SINGLE_VALUE_TYPES = %w[RECUR URI CAL-ADDRESS].freeze
+
     def wrap_in_array?(klass, value, multi_property)
-      klass.value_type != 'RECUR' &&
+      !SINGLE_VALUE_TYPES.include?(klass.value_type) &&
         ((multi_property && value =~ WRAP_IN_ARRAY_REGEX_1) || value =~ WRAP_IN_ARRAY_REGEX_2)
     end
 

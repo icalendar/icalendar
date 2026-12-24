@@ -135,6 +135,45 @@ describe Icalendar::Parser do
     end
   end
 
+  describe 'uri values with commas and semicolons' do
+    let(:event) { subject.parse.first.events.first }
+    let(:source) do
+      <<~ICS
+        BEGIN:VCALENDAR
+        BEGIN:VEVENT
+        ORGANIZER:mailto:jane@example.com?subject=a;b
+        URL:https://example.com/events;year=2026?a=1,2;b=3
+        ATTACH:https://example.com/map?ll=52.5,13.4
+        ATTACH;FMTTYPE=application/pdf:https://example.com/files;v=1/a.pdf
+        ATTACH;VALUE=BINARY;ENCODING=BASE64:YWJj
+        ATTENDEE;CN="Doe, John":mailto:john@example.com?subject=a,b
+        X-LINK;VALUE=URI:https://example.com/a;b
+        END:VEVENT
+        END:VCALENDAR
+      ICS
+    end
+
+    it 'keeps the value of a single property as one uri' do
+      expect(event.url).to eq URI('https://example.com/events;year=2026?a=1,2;b=3')
+      expect(event.organizer).to eq URI('mailto:jane@example.com?subject=a;b')
+    end
+
+    it 'keeps each value of a multi property as one uri' do
+      expect(event.attach.map(&:to_s)).to eq %w[
+        https://example.com/map?ll=52.5,13.4
+        https://example.com/files;v=1/a.pdf
+        YWJj
+      ]
+      expect(event.attendee.map(&:to_s)).to eq ['mailto:john@example.com?subject=a,b']
+      expect(event.x_link.map(&:to_s)).to eq ['https://example.com/a;b']
+    end
+
+    it 'saves params' do
+      expect(event.attach[1].ical_params).to eq('fmttype' => ['application/pdf'])
+      expect(event.attendee.first.ical_params).to eq('cn' => ['Doe, John'])
+    end
+  end
+
   describe 'custom properties with tzid' do
     let(:fn) { 'tz_store_param_bug.ics' }
 
