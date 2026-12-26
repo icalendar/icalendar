@@ -20,7 +20,9 @@ module Icalendar
                       elsif v.is_a? Icalendar::Value
                         v
                       else
-                        klass.new v, params, context
+                        # A trailing Z adds a UTC marker only to this value.
+                        item_params = klass.is_a?(Module) && klass <= TimeWithZone ? params.merge({}) : params
+                        klass.new v, item_params, context
                       end
                     end
                   else
@@ -31,7 +33,12 @@ module Icalendar
 
         def params_ical
           value.each do |v|
-            ical_params.merge! v.ical_params
+            v.ical_params.each do |key, param|
+              # UTC values already carry a trailing Z (RFC 5545, section 3.2.19).
+              next if key == 'tzid' && v.is_a?(TimeWithZone) && v.tz_utc
+
+              ical_params[key] = param
+            end
           end
           super
         end
