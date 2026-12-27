@@ -29,7 +29,8 @@ module Icalendar
         builder << "#{days}D" if days > 0
         builder << 'T' if time?
         builder << "#{hours}H" if hours > 0
-        builder << "#{minutes}M" if minutes > 0
+        # RFC 5545 section 3.3.6 requires minutes between hours and seconds.
+        builder << "#{minutes}M" if minutes > 0 || (hours > 0 && seconds > 0)
         builder << "#{seconds}S" if seconds > 0
         builder.join
       end

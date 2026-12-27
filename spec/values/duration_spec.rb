@@ -55,6 +55,25 @@ describe Icalendar::Values::Duration do
   describe '#value_ical' do
     let(:value) { 'P2DT4H' }
     specify { expect(subject.value_ical).to eq value }
+
+    {
+      'PT1H0M5S' => 'PT1H0M5S',
+      '-P2DT3H0M5S' => '-P2DT3H0M5S',
+      'PT1H0M0S' => 'PT1H',
+      'PT0H0M5S' => 'PT5S',
+      'P2DT0H0M5S' => 'P2DT5S',
+      '+PT1H2M5S' => 'PT1H2M5S',
+      '-P2W' => '-P2W'
+    }.each do |input, expected|
+      it "serializes #{input} as #{expected}" do
+        expect(described_class.new(input).value_ical).to eq expected
+      end
+    end
+
+    it 'includes zero minutes when seconds are added to whole hours' do
+      subject.seconds = 5
+      expect(subject.value_ical).to eq 'P2DT4H0M5S'
+    end
   end
 
   describe '#value_ical with a zero-length duration' do
