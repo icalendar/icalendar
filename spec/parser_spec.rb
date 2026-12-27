@@ -76,12 +76,19 @@ describe Icalendar::Parser do
       end
     end
     context 'component names that are not known components' do
-      ['V1EVENT', 'V-', 'VPARSER', 'VVALUES', 'VLOGGER', 'VCOMPONENT', 'VCALENDAR'].each do |name|
+      ['X-VPARSER', 'x-vparser', 'X-V1EVENT'].each do |name|
         it "parses BEGIN:#{name} as a custom component" do
           ics = "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nBEGIN:#{name}\r\nX-PROP:1\r\nEND:#{name}\r\nEND:VCALENDAR\r\n"
           calendars = nil
           expect { calendars = Icalendar::Calendar.parse ics }.not_to raise_error
           expect(calendars.size).to eq 1
+        end
+      end
+
+      ['VPARSER', 'V1EVENT', 'V-', 'VVALUES', 'VLOGGER', 'VCOMPONENT', 'VTIMEZONEX', 'DAYLIGHTS', 'STANDARDS', 'VALARMS'].each do |name|
+        it "raises ParseError for well-formed unknown BEGIN:#{name}" do
+          ics = "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nBEGIN:#{name}\r\nX-PROP:1\r\nEND:#{name}\r\nEND:VCALENDAR\r\n"
+          expect { Icalendar::Calendar.parse ics }.to raise_error(Icalendar::Parser::ParseError)
         end
       end
 

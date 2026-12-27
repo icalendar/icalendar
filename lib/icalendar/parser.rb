@@ -164,8 +164,11 @@ module Icalendar
             component.add_component parse_component(known_class.new)
           elsif (known_class = known_component_class("Icalendar::Timezone::#{klass_name}"))
             component.add_component parse_component(known_class.new)
-          else
+          elsif fields[:value].match?(/\AX-/i)
+            # RFC 5545 x-comp: vendor components are named with an X- prefix.
             component.add_custom_component klass_name, parse_component(Component.new klass_name.downcase, fields[:value])
+          else
+            raise ParseError.new("Unknown component name: #{fields[:value].inspect}")
           end
         else
           parse_property component, fields
