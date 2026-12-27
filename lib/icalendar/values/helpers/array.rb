@@ -20,7 +20,7 @@ module Icalendar
                       elsif v.is_a? Icalendar::Value
                         v
                       else
-                        klass.new v, params, context
+                        klass.new v, params.dup, context
                       end
                     end
                   else
@@ -29,9 +29,9 @@ module Icalendar
           super mapped
         end
 
-        def params_ical
+        def clean_params
           value.each do |v|
-            ical_params.merge! v.ical_params
+            ical_params.merge! v.clean_params
           end
           super
         end
