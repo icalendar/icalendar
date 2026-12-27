@@ -46,7 +46,7 @@ module Icalendar
           end
         end
 
-        def params_ical
+        def clean_params
           ical_params.delete 'tzid' if tz_utc
           super
         end

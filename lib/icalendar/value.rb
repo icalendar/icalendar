@@ -29,9 +29,13 @@ module Icalendar
       "#{params_ical}:#{value_ical}"
     end
 
+    def clean_params
+      ical_params
+    end
+
     def params_ical
-      unless ical_params.empty?
-        ";#{ical_params.map { |name, value| param_ical name, value }.join ';'}"
+      unless clean_params.empty?
+        ";#{clean_params.map { |name, value| param_ical name, value }.join ';'}"
       end
     end
 
