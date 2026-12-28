@@ -149,7 +149,7 @@ module Icalendar
       @parse_depth_limit ||= 5
     end
 
-    PARSE_COMPONENT_KLASS_NAME_GSUB_REGEX = /\AV/.freeze
+    PARSE_COMPONENT_KLASS_NAME_GSUB_REGEX = /\AV/i.freeze
 
     def parse_component(component)
       self.parse_depth += 1
