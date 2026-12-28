@@ -78,8 +78,10 @@ module Icalendar
       end
     end
 
-    WRAP_PROPERTY_VALUE_DELIMETER_REGEX = /(?<!\\)([,;])/.freeze
-    WRAP_PROPERTY_VALUE_SPLIT_REGEX = /(?<!\\)[;,]/.freeze
+    # A "," or ";" is escaped only after an odd number of backslashes: "\\," is
+    # an escaped backslash followed by a delimiter.
+    WRAP_PROPERTY_VALUE_DELIMETER_REGEX = /(?<!\\)(?:\\\\)*\K([,;])/.freeze
+    WRAP_PROPERTY_VALUE_SPLIT_REGEX = /(?<!\\)(?:\\\\)*\K[;,]/.freeze
 
 
     def wrap_property_value(component, fields, multi_property)
@@ -100,8 +102,8 @@ module Icalendar
       retry
     end
 
-    WRAP_IN_ARRAY_REGEX_1 = /(?<!\\)[,;]/.freeze
-    WRAP_IN_ARRAY_REGEX_2 = /(?<!\\);/.freeze
+    WRAP_IN_ARRAY_REGEX_1 = /(?<!\\)(?:\\\\)*\K[,;]/.freeze
+    WRAP_IN_ARRAY_REGEX_2 = /(?<!\\)(?:\\\\)*\K;/.freeze
 
     # These are always a single value, in which "," and ";" are not escaped
     SINGLE_VALUE_TYPES = %w[RECUR URI CAL-ADDRESS].freeze

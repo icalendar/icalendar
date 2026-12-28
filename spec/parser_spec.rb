@@ -87,6 +87,15 @@ describe Icalendar::Parser do
     end
   end
 
+  describe 'delimiters after an escaped backslash' do
+    let(:source) { "BEGIN:VCALENDAR\r\nBEGIN:VEVENT\r\nCATEGORIES:C:\\\\,x\\\\\\,y\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n" }
+
+    it 'splits only where the delimiter itself is not escaped' do
+      categories = subject.parse.first.events.first.categories.first
+      expect(categories.map(&:to_s)).to eq ['C:\\', 'x\\,y']
+    end
+  end
+
   describe '#parse with invalid nesting' do
     let(:fn) { 'invalid_nesting.ics' }
 
