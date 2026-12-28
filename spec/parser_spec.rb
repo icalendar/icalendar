@@ -87,6 +87,14 @@ describe Icalendar::Parser do
     end
   end
 
+  describe 'lowercase component names' do
+    let(:source) { "begin:vcalendar\r\nbegin:vevent\r\nsummary:a\r\nend:vevent\r\nend:vcalendar\r\n" }
+
+    it 'parses them as the known components' do
+      expect(subject.parse.first.events.map { |e| e.summary.to_s }).to eq ['a']
+    end
+  end
+
   describe '#parse with invalid nesting' do
     let(:fn) { 'invalid_nesting.ics' }
 
