@@ -120,13 +120,12 @@ module Icalendar
     def event_dates_by_tzid
       events.each_with_object(Hash.new { |hash, key| hash[key] = [] }) do |event, dates|
         values = [event.dtstart, event.dtend, event.recurrence_id, *event.rdate, *event.exdate]
-        each_date_value(values) do |value|
-          tzid = Array(value.ical_params['tzid']).first
-          dates[tzid.to_s] << wall_clock(value.to_datetime) unless tzid.nil?
+        each_date_value(values) do |value, tzid|
+          dates[tzid.to_s] << wall_clock(value.to_datetime)
         end
 
         tzid = event.dtstart && Array(event.dtstart.ical_params['tzid']).first
-        next if tzid.nil?
+        next if tzid.nil? || utc_value?(event.dtstart)
         event.rrule.each do |rule|
           next if rule.until.nil?
           dates[tzid.to_s] << rrule_until(rule.until)
@@ -139,14 +138,27 @@ module Icalendar
       zone.ical_timezone_for_range(locals.min, locals.max).tap { |tz| tz.parent = self }
     end
 
+    # Yields each date-time which is written with a TZID, along with that TZID.
     def each_date_value(values, &block)
       values.each do |value|
         if value.is_a?(Icalendar::Values::Helpers::Array)
           each_date_value value.value, &block
         elsif value.is_a?(Icalendar::Value)
-          yield value
+          tzid = Array(value.ical_params['tzid']).first
+          next if tzid.nil? || utc_value?(value)
+
+          if value.is_a?(Icalendar::Values::Period)
+            [value.period_start, value.explicit_end].compact.each { |time| yield time, tzid }
+          else
+            yield value, tzid
+          end
         end
       end
+    end
+
+    # UTC values are written with a "Z" suffix and no TZID.
+    def utc_value?(value)
+      value.respond_to?(:tz_utc) && value.tz_utc
     end
 
     def rrule_until(value)

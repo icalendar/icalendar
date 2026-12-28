@@ -554,6 +554,26 @@ describe Icalendar::Calendar, '#rebuild_timezones' do
     expect(calendar.timezones.first.tzinfo_source.last).to eq DateTime.new(2008, 7, 1, 12)
   end
 
+  it 'covers dates in a parsed RDATE period list' do
+    source = described_class.new
+    add_event source, DateTime.new(2006, 7, 1, 12), 'America/New_York'
+    periods = 'RDATE;VALUE=PERIOD;TZID=America/New_York:20070701T120000/PT1H,20080701T120000/20080701T130000'
+    calendar = described_class.parse(source.to_ical.sub('END:VEVENT', "#{periods}\r\nEND:VEVENT")).first
+    calendar.rebuild_timezones
+    expect(calendar.timezones.first.tzinfo_source.last).to eq DateTime.new(2008, 7, 1, 13)
+  end
+
+  it 'does not add a timezone for UTC times' do
+    source = described_class.new
+    source.event do |e|
+      e.dtstart = Icalendar::Values::DateTime.new '20060701T120000Z'
+      e.dtend = Icalendar::Values::DateTime.new '20060701T130000Z'
+      e.rrule = 'FREQ=DAILY;UNTIL=20060710T120000Z'
+    end
+    calendar = described_class.parse(source.to_ical).first
+    expect(calendar.rebuild_timezones.timezones).to be_empty
+  end
+
   it 'ignores dates without a TZID' do
     calendar = described_class.new
     calendar.add_timezone new_york.ical_timezone(DateTime.new(2006, 7, 1, 12))
