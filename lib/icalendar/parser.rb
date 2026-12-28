@@ -164,8 +164,9 @@ module Icalendar
             component.add_component parse_component(known_class.new)
           elsif (known_class = known_component_class("Icalendar::Timezone::#{klass_name}"))
             component.add_component parse_component(known_class.new)
-          elsif fields[:value].match?(/\AX-/i)
+          elsif fields[:value].match?(/\AX-/i) || RFC_REGISTERED_UNMODELED_COMPONENT_NAMES.include?(fields[:value].upcase)
             # RFC 5545 x-comp: vendor components are named with an X- prefix.
+            # Registered RFC components we do not model (RFC 7953, RFC 9073) are kept as custom components too.
             component.add_custom_component klass_name, parse_component(Component.new klass_name.downcase, fields[:value])
           else
             raise ParseError.new("Unknown component name: #{fields[:value].inspect}")
@@ -179,6 +180,8 @@ module Icalendar
     end
 
     # RFC 5545 names are iana-tokens: ALPHA / DIGIT / "-". Anything else is malformed input.
+    RFC_REGISTERED_UNMODELED_COMPONENT_NAMES = %w[VAVAILABILITY AVAILABLE PARTICIPANT VLOCATION VRESOURCE VVENUE].freeze
+
     VALID_COMPONENT_NAME_REGEX = /\A[A-Za-z0-9-]+\z/.freeze
 
     def valid_component_name?(name)
