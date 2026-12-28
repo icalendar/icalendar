@@ -1,4 +1,5 @@
 ## Unreleased
+- Split multi-valued properties at a `,` or `;` that follows an escaped backslash, so values ending in a backslash are no longer merged with the next one.
 
 ## 2.14.0 - 2026-11-21
 - Merge timezones with the same TZID when adding them to a calendar, so each TZID is output once with DAYLIGHT and STANDARD observances covering every added date, including rule changes between them (#205). Adds `TZInfo::Timezone#ical_timezone_for_range`. `add_timezone` now returns the timezone in the calendar, which is the existing one after a merge.
