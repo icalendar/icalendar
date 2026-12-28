@@ -1,4 +1,5 @@
 ## Unreleased
+- `BEGIN:` component names that are neither known components nor `X-` custom components (for example `BEGIN:VPARSER` or `BEGIN:V]EVENT`) raise `ParseError` instead of `NameError`, `ArgumentError` or `NoMethodError`. `X-` names (for example `BEGIN:X-EVENT-SERIES`) and registered RFC components we do not model (`VAVAILABILITY`, `AVAILABLE`, `PARTICIPANT`, `VLOCATION`, `VRESOURCE`, `VVENUE`) still parse as custom components.
 
 ## 2.14.0 - 2026-11-21
 - Merge timezones with the same TZID when adding them to a calendar, so each TZID is output once with DAYLIGHT and STANDARD observances covering every added date, including rule changes between them (#205). Adds `TZInfo::Timezone#ical_timezone_for_range`. `add_timezone` now returns the timezone in the calendar, which is the existing one after a merge.
