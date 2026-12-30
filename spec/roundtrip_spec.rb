@@ -146,4 +146,22 @@ describe Icalendar do
       end
     end
   end
+
+  describe 'properties without a default value type' do
+    it 'keeps the VALUE parameter of a parsed calendar' do
+      lines = [
+        'SOURCE;VALUE=URI:http://example.com/calendar.ics',
+        'REFRESH-INTERVAL;VALUE=DURATION:P1D',
+        'IMAGE;VALUE=URI:http://example.com/image.png',
+        'BEGIN:VEVENT',
+        'CONFERENCE;VALUE=URI:https://example.com/room',
+        'END:VEVENT'
+      ]
+      source = ['BEGIN:VCALENDAR', *lines, 'END:VCALENDAR', ''].join("\r\n")
+
+      ical = Icalendar::Calendar.parse(source).first.to_ical
+
+      expect(ical.split("\r\n")).to include(*lines)
+    end
+  end
 end

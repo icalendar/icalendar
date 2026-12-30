@@ -40,16 +40,20 @@ module Icalendar
 
     private
 
+    # RFC 7986 gives these properties no default value type, so VALUE is always written
+    NO_DEFAULT_VALUE_TYPE = %w[conference image refresh_interval source].freeze
+
     def ical_properties
       (self.class.properties + custom_properties.keys).map do |prop|
         value = property prop
         unless value.nil?
+          default_type = self.class.default_property_types[prop] unless NO_DEFAULT_VALUE_TYPE.include?(prop)
           if value.is_a? ::Array
             value.map do |part|
-              ical_fold "#{ical_prop_name prop}#{part.to_ical self.class.default_property_types[prop]}"
+              ical_fold "#{ical_prop_name prop}#{part.to_ical default_type}"
             end.join "\r\n" unless value.empty?
           else
-            ical_fold "#{ical_prop_name prop}#{value.to_ical self.class.default_property_types[prop]}"
+            ical_fold "#{ical_prop_name prop}#{value.to_ical default_type}"
           end
         end
       end.compact.join "\r\n"
