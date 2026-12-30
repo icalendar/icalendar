@@ -210,6 +210,8 @@ module Icalendar
     PARAM_REGEX = %r{#{PARAM}}.freeze
     PVALUE_REGEX = %r{#{PVALUE}}.freeze
     PVALUE_GSUB_REGEX = /\A"|"\z/.freeze
+    PVALUE_RFC6868_GSUB_REGEX = /\^([n'^])/.freeze
+    PVALUE_RFC6868_DECODE = { 'n' => "\n", "'" => '"', '^' => '^' }.freeze
 
     def parse_fields(input)
       if parts = LINE_REGEX.match(input)
@@ -228,6 +230,7 @@ module Icalendar
         match[1].scan PVALUE_REGEX do |param_value|
           if param_value.size > 0
             param_value = param_value.gsub(PVALUE_GSUB_REGEX, '')
+            param_value = param_value.gsub(PVALUE_RFC6868_GSUB_REGEX) { PVALUE_RFC6868_DECODE[$1] } if param_value.include?('^')
             params[param_name] << param_value
           end
         end

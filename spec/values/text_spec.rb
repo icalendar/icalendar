@@ -83,6 +83,18 @@ describe Icalendar::Values::Text do
         expect(subject.params_ical).to eq %(;PARAM=Hello 'World')
       end
     end
+    context 'single value, line breaks' do
+      let(:param_value) { "Line 1\r\nLine 2\nLine 3\rLine 4" }
+      it 'encodes line breaks as ^n' do
+        expect(subject.params_ical).to eq %(;PARAM=Line 1^nLine 2^nLine 3^nLine 4)
+      end
+    end
+    context 'single value, caret' do
+      let(:param_value) { 'Hello^World^n' }
+      it 'encodes caret as ^^' do
+        expect(subject.params_ical).to eq %(;PARAM=Hello^^World^^n)
+      end
+    end
     context 'multiple values, no special characters' do
       let(:param_value) { ['HelloWorld', 'GoodbyeMoon'] }
       it 'joins with comma' do

@@ -74,9 +74,11 @@ module Icalendar
     end
 
     ESCAPE_PARAM_VALUE_REGEX = /[;:,]/.freeze
+    PARAM_VALUE_LINE_BREAK_REGEX = /\r\n?|\n/.freeze
 
     def escape_param_value(value)
-      v = value.to_s.gsub('"', "'")
+      # A parameter value can't hold a line break, so encode it as ^n (and ^ as ^^) per RFC 6868
+      v = value.to_s.gsub('"', "'").gsub('^', '^^').gsub(PARAM_VALUE_LINE_BREAK_REGEX, '^n')
       v =~ ESCAPE_PARAM_VALUE_REGEX ? %("#{v}") : v
     end
 
