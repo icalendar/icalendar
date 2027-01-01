@@ -29,6 +29,28 @@ describe Icalendar::Timezone do
     end
   end
 
+  describe '#offset_for_local' do
+    def observance(component, dtstart, from, to)
+      component.dtstart = dtstart
+      component.tzoffsetfrom = from
+      component.tzoffsetto = to
+    end
+
+    it 'applies an observance from its first second' do
+      subject.standard { |s| observance s, '20240101T000000', '+0530', '+0530' }
+
+      expect(subject.offset_for_local(DateTime.new(2024, 1, 1)).to_s).to eq '+05:30'
+    end
+
+    it 'uses the new offset when clocks go back at midnight' do
+      subject.daylight { |d| observance d, '20240303T000000', '-0500', '-0400' }
+      subject.standard { |s| observance s, '20241103T000000', '-0400', '-0500' }
+
+      expect(subject.offset_for_local(DateTime.new(2024, 11, 2, 23, 59, 59)).to_s).to eq '-04:00'
+      expect(subject.offset_for_local(DateTime.new(2024, 11, 3)).to_s).to eq '-05:00'
+    end
+  end
+
   context 'marshalling' do
     context 'with standard/daylight components' do
       before do

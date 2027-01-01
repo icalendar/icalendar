@@ -45,7 +45,7 @@ module Icalendar
           end
         end
 
-        @cached_occurrences.reverse_each.find { |occurrence| occurrence < from }
+        @cached_occurrences.reverse_each.find { |occurrence| occurrence <= from }
       end
 
       private
