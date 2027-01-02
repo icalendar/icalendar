@@ -174,6 +174,39 @@ describe Icalendar::Parser do
     end
   end
 
+  describe 'parameter values with RFC 6868 encoding' do
+    let(:event) { subject.parse.first.events.first }
+    let(:source) do
+      <<~ICS
+        BEGIN:VCALENDAR
+        BEGIN:VEVENT
+        ORGANIZER;CN="Line 1^nLine 2, ^'Joe^' ^^ ^a":mailto:joe@example.com
+        END:VEVENT
+        END:VCALENDAR
+      ICS
+    end
+
+    it 'decodes ^n, ^\' and ^^' do
+      expect(event.organizer.ical_params).to eq('cn' => [%(Line 1\nLine 2, "Joe" ^ ^a)])
+    end
+  end
+
+  describe 'parameter values with line breaks' do
+    let(:source) do
+      cal = Icalendar::Calendar.new
+      cal.event do |e|
+        e.organizer = Icalendar::Values::CalAddress.new('mailto:joe@example.com', cn: "Joe\r\nATTENDEE:mailto:x@example.com")
+      end
+      cal.to_ical
+    end
+    let(:event) { subject.parse.first.events.first }
+
+    it 'keeps the line break inside the parameter value' do
+      expect(event.organizer.ical_params).to eq('cn' => ["Joe\nATTENDEE:mailto:x@example.com"])
+      expect(event.attendee).to be_empty
+    end
+  end
+
   describe 'custom properties with tzid' do
     let(:fn) { 'tz_store_param_bug.ics' }
 
